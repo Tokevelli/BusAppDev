@@ -25,13 +25,17 @@ How many security analysts are needed to keep the unresolved incident backlog at
 6. **Display Charts** - Generates and saves charts showing incident closures by client and date.
 7. **Save and Exit** - Saves incident and activity records to CSV files before closing the program.
 
+
 ## Files
-- `main.py` - Runs the application menu and contains the incident management and reporting functions.
+- `main.py` - Contains the application menu and controls program execution.
+- `incidents.py` - Manages incident records, transactions, input validation, and CSV loading and saving.
+- `reports.py` - Contains data grouping functions, statistical reporting, and Matplotlib chart generation.
 - `incidents.csv` - Stores incident IDs, client names, incident types, severity levels, and statuses.
 - `activities.csv` - Stores the date, incident ID, client, and action for recorded incident closures.
 - `closures_by_client.png` - Bar chart showing incident closures by client.
 - `closures_by_day.png` - Line chart showing incident closures by date.
 - `README.md` - Explains the project and how to run it.
+
 
 ## Charts
 
