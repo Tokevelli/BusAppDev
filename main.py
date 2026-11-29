@@ -40,7 +40,7 @@ def main():
             close_incident()
 
         elif choice == "4":
-            print("Coming soon")
+            show_report()
 
         elif choice == "5":
             print("Coming soon")
@@ -236,6 +236,50 @@ def close_incident():
     })
 
     print("Incident closed and activity recorded.")
+
+
+# Displays a summary of recorded incident closure activities.
+def show_report():
+    print("\n=== Incident Activity Report ===")
+
+    if len(activities) == 0:
+        print("No incident activities have been recorded yet.")
+        return
+
+    total_closures = len(activities)
+
+    # Count closures for each client
+    client_totals = {}
+
+    for activity in activities:
+        client = activity["client"]
+
+        if client in client_totals:
+            client_totals[client] += 1
+        else:
+            client_totals[client] = 1
+
+    total_clients = len(client_totals)
+    average_closures = total_closures / total_clients
+
+    # Find the client with the most closures
+    top_client = ""
+    highest_total = 0
+
+    for client in client_totals:
+        if client_totals[client] > highest_total:
+            highest_total = client_totals[client]
+            top_client = client
+
+    print("Total incidents closed:", total_closures)
+    print("Clients with closed incidents:", total_clients)
+    print("Average closures per client:", round(average_closures, 2))
+    print("Most closures:", top_client, "(", highest_total, ")")
+
+    print("\nClosures by Client:")
+
+    for client in client_totals:
+        print(client + ":", client_totals[client])
 
 
 main()
