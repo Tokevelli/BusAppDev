@@ -1,9 +1,7 @@
-
 # Simulates cybersecurity incidents to determine staffing needs
-# for Sentinel Security Services.
 
 import random
-
+import matplotlib.pyplot as plt
 
 # Simulation settings
 DAYS = 30                   # Number of days in each simulation
@@ -165,4 +163,53 @@ def run_simulation():
         print("Average peak backlog:", round(averages[recommended], 2))
         print("This is the lowest staffing level that meets the target.")
 
+    show_simulation_chart(averages)
+
+
+
+# Creates a chart comparing analyst staffing levels.
+def show_simulation_chart(averages):
+    analysts = list(averages.keys())
+    backlogs = list(averages.values())
+
+    # Color each bar based on whether it meets the target.
+    colors = []
+
+    for backlog in backlogs:
+        if backlog <= BACKLOG_LIMIT:
+            colors.append("seagreen")
+        else:
+            colors.append("steelblue")
+
+    plt.figure(figsize=(10, 6))
+    plt.bar(analysts, backlogs, color=colors)
+
+    # Display the acceptable backlog limit.
+    plt.axhline(
+        y=BACKLOG_LIMIT,
+        color="red",
+        linestyle="--",
+        label="Backlog Target"
+    )
+
+    # Display the average backlog above each bar.
+    for i in range(len(analysts)):
+        plt.text(
+            analysts[i],
+            backlogs[i] + 1,
+            str(round(backlogs[i], 2)),
+            ha="center"
+        )
+
+    plt.title("Average Peak Incident Backlog by Staffing Level")
+    plt.xlabel("Number of Security Analysts")
+    plt.ylabel("Average Peak Unresolved Incidents")
+    plt.xticks(analysts)
+    plt.legend()
+    plt.tight_layout()
+    plt.savefig("simulation_results.png")
+    plt.show()
+    plt.close()
+
+    print("Simulation chart saved successfully.")
 
