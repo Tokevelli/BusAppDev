@@ -1,4 +1,4 @@
-
+import simulation
 import incidents
 import reports
 
@@ -44,7 +44,7 @@ def main():
             reports.show_report()
 
         elif choice == "5":
-            print("Coming soon")
+            simulation.run_simulation()
 
         elif choice == "6":
             reports.show_charts()

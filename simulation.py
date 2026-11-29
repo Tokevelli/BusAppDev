@@ -100,3 +100,69 @@ def simulate_month(analysts, daily_incidents=None):
 
     return peak_backlog
 
+
+# Runs multiple simulations and calculates the average peak backlog
+# for each staffing level.
+def compare_staffing():
+    totals = {}
+
+    # Initialize the total backlog for each staffing level.
+    for analysts in STAFFING_OPTIONS:
+        totals[analysts] = 0
+
+    # Run the simulations.
+    for trial in range(TRIALS):
+
+        # Generate the same incoming incidents for each staffing level.
+        daily_incidents = generate_incidents()
+
+        for analysts in STAFFING_OPTIONS:
+            peak_backlog = simulate_month(analysts, daily_incidents)
+            totals[analysts] += peak_backlog
+
+    # Calculate the average peak backlog for each staffing level.
+    averages = {}
+
+    for analysts in STAFFING_OPTIONS:
+        averages[analysts] = totals[analysts] / TRIALS
+
+    return averages
+
+
+# Compares staffing levels and recommends the minimum number
+# of analysts needed to meet the backlog target.
+def run_simulation():
+    print("\n=== 30-Day Staffing Simulation ===")
+
+    print("\nSimulating", TRIALS, "months for each staffing level...")
+    print("Maximum acceptable average peak backlog:", BACKLOG_LIMIT)
+
+    averages = compare_staffing()
+
+    print("\nAnalysts    Daily Hours    Avg Peak Backlog")
+    print("-------------------------------------------")
+
+    recommended = 0
+
+    for analysts in STAFFING_OPTIONS:
+        average = averages[analysts]
+        daily_hours = analysts * HOURS_PER_ANALYST
+
+        print(f"{analysts:<12}{daily_hours:<15}{average:.2f}")
+
+        # Recommend the fewest analysts that meet the backlog target.
+        if average <= BACKLOG_LIMIT and recommended == 0:
+            recommended = analysts
+
+    print("\n=== Staffing Recommendation ===")
+
+    if recommended == 0:
+        print("None of the tested staffing levels met the backlog target.")
+        print("Consider testing additional analysts.")
+
+    else:
+        print("Recommended number of analysts:", recommended)
+        print("Average peak backlog:", round(averages[recommended], 2))
+        print("This is the lowest staffing level that meets the target.")
+
+
