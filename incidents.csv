@@ -28,3 +28,5 @@ id,client,type,severity,status
 224,Big Sky Auto Repair,Suspicious Login,Low,Open
 225,Missoula Outdoor Supply,Unauthorized Access,Critical,Open
 444,AnotherTestClient,Malware,High,Closed
+667,Bitterroot Family Dental,Malware,High,Closed
+668,Bitterroot Family Dental,Account Compromise,High,Closed

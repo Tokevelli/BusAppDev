@@ -59,20 +59,16 @@ def save_incidents():
 
 # Loads previously recorded activities from activities.csv.
 def load_activities():
-    try:
-        with open("activities.csv", "r", newline="") as file:
-            reader = csv.DictReader(file)
+    with open("activities.csv", "r", newline="") as file:
+        reader = csv.DictReader(file)
 
-            for row in reader:
-                activities.append({
-                    "date": row["date"],
-                    "incident_id": int(row["incident_id"]),
-                    "client": row["client"],
-                    "action": row["action"]
-                })
-
-    except FileNotFoundError:
-        print("No previous activity records found.")
+        for row in reader:
+            activities.append({
+                "date": row["date"],
+                "incident_id": int(row["incident_id"]),
+                "client": row["client"],
+                "action": row["action"]
+            })
 
 
 # Saves activity transactions to activities.csv.
@@ -91,6 +87,10 @@ def save_activities():
 def view_incidents():
     print("\n=== Recorded Security Incidents ===")
 
+    if len(incidents) == 0:
+        print("No security incidents have been recorded.")
+        return
+
     for incident_id in incidents:
         incident = incidents[incident_id]
 
@@ -101,15 +101,54 @@ def view_incidents():
         print("Status:", incident["status"])
 
 
+# Checks whether an incident ID is a valid positive whole number.
+def valid_incident_id(incident_id):
+    if not incident_id.isascii() or not incident_id.isdigit():
+        return False
+
+    if len(incident_id) > 6:
+        return False
+
+    if int(incident_id) < 1:
+        return False
+
+    return True
+
+
+# Matches a client name to an existing client regardless of case.
+def normalize_client(client):
+    client = client.strip()
+
+    for incident_id in incidents:
+        existing_client = incidents[incident_id]["client"]
+
+        if client.lower() == existing_client.lower():
+            return existing_client
+
+    return client.title()
+
+
+# Updates an incident to Closed and records the transaction.
+def record_closure(incident_id):
+    incidents[incident_id]["status"] = "Closed"
+
+    activities.append({
+        "date": str(date.today()),
+        "incident_id": incident_id,
+        "client": incidents[incident_id]["client"],
+        "action": "Closed"
+    })
+
+
 # Adds a new security incident or updates an existing one.
 def report_incident():
     print("\n=== Report or Update Incident ===")
 
-    incident_id = input("Enter incident ID: ")
+    incident_id = input("Enter incident ID (1-999999): ").strip()
 
-    # Check that the ID contains only numbers.
-    if not incident_id.isdigit():
-        print("Invalid ID. Please enter a number.")
+    # Validate the incident ID.
+    if not valid_incident_id(incident_id):
+        print("Invalid ID. Enter a whole number from 1 to 999999.")
         return
 
     incident_id = int(incident_id)
@@ -117,33 +156,60 @@ def report_incident():
     # Update an existing incident.
     if incident_id in incidents:
         print("Incident already exists.")
+        print("Client:", incidents[incident_id]["client"])
         print("Current status:", incidents[incident_id]["status"])
 
         new_status = input("Enter new status (Open/Closed): ")
+        new_status = new_status.strip().capitalize()
 
-        if new_status == "Open" or new_status == "Closed":
-            incidents[incident_id]["status"] = new_status
-            print("Incident updated successfully.")
+        if new_status == "Closed":
+            if incidents[incident_id]["status"] == "Closed":
+                print("This incident is already closed.")
+            else:
+                record_closure(incident_id)
+                print("Incident closed and activity recorded.")
+
+        elif new_status == "Open":
+            if incidents[incident_id]["status"] == "Open":
+                print("This incident is already open.")
+            else:
+                incidents[incident_id]["status"] = "Open"
+                print("Incident reopened successfully.")
+
         else:
             print("Invalid status. No changes made.")
 
     # Create a new incident.
     else:
-        client = input("Enter client name: ").strip()
+        client = input("Enter client business name: ").strip()
 
         if client == "":
             print("Client name cannot be empty.")
             return
+
+        # Make sure the client name contains letters.
+        has_letter = False
+
+        for character in client:
+            if character.isalpha():
+                has_letter = True
+
+        if not has_letter:
+            print("Invalid client name. Enter a valid business name.")
+            return
+
+        # Use consistent capitalization for client names.
+        client = normalize_client(client)
 
         print("\nIncident Types:")
 
         for key in incident_types:
             print(key + ".", incident_types[key]["type"])
 
-        type_choice = input("Select incident type (1-5): ")
+        type_choice = input("Select incident type (1-5): ").strip()
 
         if type_choice not in incident_types:
-            print("Invalid incident type.")
+            print("Invalid incident type. No incident was created.")
             return
 
         incident_type = incident_types[type_choice]["type"]
@@ -156,37 +222,38 @@ def report_incident():
             "status": "Open"
         }
 
-        print("New incident added successfully.")
+        print("\nNew incident added successfully.")
+        print("Incident ID:", incident_id)
+        print("Client:", client)
+        print("Type:", incident_type)
+        print("Severity:", severity)
+        print("Status: Open")
 
 
 # Closes an open incident and records the action as a transaction.
 def close_incident():
     print("\n=== Close an Incident ===")
 
-    incident_id = input("Enter incident ID to close: ")
+    incident_id = input("Enter incident ID to close: ").strip()
 
-    if not incident_id.isdigit():
-        print("Invalid ID. Please enter a number.")
+    if not valid_incident_id(incident_id):
+        print("Invalid ID. Enter a whole number from 1 to 999999.")
         return
 
     incident_id = int(incident_id)
 
     if incident_id not in incidents:
-        print("Incident not found.")
+        print("Incident not found. No changes made.")
         return
 
     if incidents[incident_id]["status"] == "Closed":
         print("This incident is already closed.")
         return
 
-    incidents[incident_id]["status"] = "Closed"
+    record_closure(incident_id)
 
-    activities.append({
-        "date": str(date.today()),
-        "incident_id": incident_id,
-        "client": incidents[incident_id]["client"],
-        "action": "Closed"
-    })
-
-    print("Incident closed and activity recorded.")
+    print("\nIncident closed and activity recorded.")
+    print("Incident ID:", incident_id)
+    print("Client:", incidents[incident_id]["client"])
+    print("Status: Closed")
 
