@@ -103,16 +103,21 @@ def view_incidents():
 
 # Checks whether an incident ID is a valid positive whole number.
 def valid_incident_id(incident_id):
-    if not incident_id.isascii() or not incident_id.isdigit():
+    if incident_id == "":
         return False
 
     if len(incident_id) > 6:
         return False
 
+    for character in incident_id:
+        if character not in "0123456789":
+            return False
+
     if int(incident_id) < 1:
         return False
 
     return True
+
 
 
 # Matches a client name to an existing client regardless of case.
