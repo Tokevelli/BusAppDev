@@ -167,6 +167,7 @@ def run_simulation():
 
 
 
+
 # Creates a chart comparing analyst staffing levels.
 def show_simulation_chart(averages):
     analysts = list(averages.keys())
@@ -189,7 +190,7 @@ def show_simulation_chart(averages):
         y=BACKLOG_LIMIT,
         color="red",
         linestyle="--",
-        label="Backlog Target"
+        label="Backlog Target: " + str(BACKLOG_LIMIT)
     )
 
     # Display the average backlog above each bar.
@@ -201,15 +202,23 @@ def show_simulation_chart(averages):
             ha="center"
         )
 
-    plt.title("Average Peak Incident Backlog by Staffing Level")
+    plt.title(
+        "Average Peak Incident Backlog by Staffing Level\n"
+        + str(TRIALS) + " Simulated "
+        + str(DAYS) + "-Day Periods per Staffing Level"
+    )
+
     plt.xlabel("Number of Security Analysts")
     plt.ylabel("Average Peak Unresolved Incidents")
     plt.xticks(analysts)
+    plt.ylim(0, max(max(backlogs), BACKLOG_LIMIT) * 1.15)
+    plt.grid(axis="y", alpha=0.3)
     plt.legend()
     plt.tight_layout()
-    plt.savefig("simulation_results.png")
+    plt.savefig("simulation_results.png", dpi=150)
     plt.show()
     plt.close()
 
-    print("Simulation chart saved successfully.")
+    print("\nSimulation chart saved successfully.")
+    print("Saved: simulation_results.png")
 
