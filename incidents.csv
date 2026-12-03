@@ -31,3 +31,4 @@ id,client,type,severity,status
 667,Bitterroot Family Dental,Malware,High,Closed
 668,Bitterroot Family Dental,Account Compromise,High,Closed
 669,AnotherTestClient,Suspicious Login,Low,Closed
+777,Anothertest,Phishing,Medium,Closed
